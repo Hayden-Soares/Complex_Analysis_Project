@@ -1,4 +1,4 @@
-    function [High_ana, Low_ana] = getHL(f, N, over, D);
+function [High_ana, Low_ana] = getHL(f, N, over, D);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %	f is a 1-D analytic function (only pos. freq.) 
 %	Filter low frequencies only 1 coeff.

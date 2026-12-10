@@ -6,10 +6,11 @@ function [High, Low, B, G, B_phase, B_phase_der, B_prod] = BK_decomp(f, pass, N,
 %%%
 %	f: the input analytic signal. Assume it is analytic.
 %%%
-%	number of passes = pass (get pass-1 components)
+%	number of passes = pass (get pass-1 components) or say number of
+%	decomposition iterations
 %%%
-%	N corresponds to the degre of th polynom 
-%	in Fourrier, it is used to truncated the 
+%	N corresponds to the degree of th polynom 
+%	in Fourier, it is used to truncated the 
 %	functions B & G.
 %%%
 %	over: oversampling rate

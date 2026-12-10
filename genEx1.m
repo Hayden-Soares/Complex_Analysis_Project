@@ -1,6 +1,9 @@
-%close all; 
+% Functions rewrote: initstate (using built-in rng function)
+% Functions that are not used: eemd (corresponding allmode variable),
+% ConceFT_STFT, CurveExt_M
+
+close all; 
 clear;
-addpath('/Users/hautiengwu/Dropbox/code/EMD') ;
 
 
 %========================================
@@ -9,8 +12,8 @@ initstate(1)
 scrsz = get(0,'ScreenSize');
 Example = 1 ;
 PlotSST = 1 ;
-PlotRecon = 0 ;
-PlotBG = 0 ;
+PlotRecon = 1 ;
+PlotBG = 1 ;
 
 
 
@@ -88,7 +91,7 @@ y0(1,:) = y1; y0(2,:) = y2 ;
 Carrier = 20 ; 
 yC = y.*exp(sqrt(-1)*2*pi*Carrier*t) ;
 
-allmode = eemd(real(y),0,1);
+% allmode = eemd(real(y),0,1);
 
 	% flip to remove the boundary effect
 y = [transpose(y) fliplr(y')];
@@ -123,56 +126,58 @@ B_phaseC = B_phaseC(:, 1:end/2) .*repmat(exp(sqrt(-1)*2*pi*(-Carrier)*t'), pass,
 B_phase_derC = B_phase_derC(:, 1:end/2) - Carrier ;
 B_prodC = B_prodC(:, 1:end/2) .*repmat(exp(sqrt(-1)*2*pi*(-Carrier)*t'), pass,1) ;
 
+%=====================================
 
+% This part uses ConceFT, which is not given and irrelevant to our project
 
-	[tfr0, tfrtic, tfrsq0, ConceFT0, tfrsqtic0] = ConceFT_STFT(transpose(f), 0, 0.5/20, Alpha, 1, Hz*6+1, 1, 6, 1, 0, 0, 0) ;
-	[tfr1, tfrtic, tfrsq1, ConceFT1, tfrsqtic] = ConceFT_STFT(transpose(Low(2,:).*B_prod(1,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
-	[tfr2, tfrtic, tfrsq2, ConceFT2, tfrsqtic] = ConceFT_STFT(transpose(Low(3,:).*B_prod(2,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
+%	[tfr0, tfrtic, tfrsq0, ConceFT0, tfrsqtic0] = ConceFT_STFT(transpose(f), 0, 0.5/20, Alpha, 1, Hz*6+1, 1, 6, 1, 0, 0, 0) ;
+%	[tfr1, tfrtic, tfrsq1, ConceFT1, tfrsqtic] = ConceFT_STFT(transpose(Low(2,:).*B_prod(1,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
+%	[tfr2, tfrtic, tfrsq2, ConceFT2, tfrsqtic] = ConceFT_STFT(transpose(Low(3,:).*B_prod(2,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
 
-    [tfr1C, tfrtic, tfrsq1C, ConceFT1C, tfrsqtic] = ConceFT_STFT(transpose(LowC(2,:).*B_prodC(1,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
-    [tfr2C, tfrtic, tfrsq2C, ConceFT2C, tfrsqtic] = ConceFT_STFT(transpose(LowC(3,:).*B_prodC(2,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
+%    [tfr1C, tfrtic, tfrsq1C, ConceFT1C, tfrsqtic] = ConceFT_STFT(transpose(LowC(2,:).*B_prodC(1,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
+%    [tfr2C, tfrtic, tfrsq2C, ConceFT2C, tfrsqtic] = ConceFT_STFT(transpose(LowC(3,:).*B_prodC(2,:)), 0, 0.5/20, Alpha, 1, Hz*2.5+1, 1, 6, 1, 0, 0, 0) ;
 
 		% get IF from SST
 		% use the ground truth to speed up the calculation 
 		% if not using the ground truth, will be slow but the results
 		% are the same
-	IFSST = zeros(2, length(f)) ;
-	IFSSTC = zeros(2, length(f)) ;
-	Q = zeros(31, length(f)) ; cc = zeros(length(f),1) ;
-	QC = zeros(31, length(f)) ; 
-	for cidx = 1:length(f) ; 
-		cc(cidx) = round(if0(1,cidx) ./ (Hz*Alpha)) ;
-		Q(:, cidx) = tfrsq1(cc(cidx)-15:cc(cidx)+15, cidx) ;
-		QC(:, cidx) = tfrsq1C(cc(cidx)-15:cc(cidx)+15, cidx) ;
-	end
-	[c] = CurveExt_M(abs(Q'), 1) ; IFSST(1,:) = tfrsqtic(cc'-16+c')*Hz ; 
-	[c] = CurveExt_M(abs(QC'), 1) ; IFSSTC(1,:) = tfrsqtic(cc'-16+c')*Hz ; 
-
-    for cidx = 1:length(f) ; 
-        cc(cidx) = round(if0(2,cidx) ./ (Hz*Alpha)) ;
-        Q(:, cidx) = tfrsq2(cc(cidx)-15:cc(cidx)+15, cidx) ;
-        QC(:, cidx) = tfrsq2C(cc(cidx)-15:cc(cidx)+15, cidx) ;
-    end
-	[c] = CurveExt_M(abs(Q'), 1) ; IFSST(2,:) = tfrsqtic(cc'-16+c')*Hz ; 
-	[c] = CurveExt_M(abs(QC'), 1) ; IFSSTC(2,:) = tfrsqtic(cc'-16+c')*Hz ; 
-
+	% IFSST = zeros(2, length(f)) ;
+	% IFSSTC = zeros(2, length(f)) ;
+	% Q = zeros(31, length(f)) ; cc = zeros(length(f),1) ;
+	% QC = zeros(31, length(f)) ; 
+	% for cidx = 1:length(f) ; 
+	% 	cc(cidx) = round(if0(1,cidx) ./ (Hz*Alpha)) ;
+	% 	Q(:, cidx) = tfrsq1(cc(cidx)-15:cc(cidx)+15, cidx) ;
+	% 	QC(:, cidx) = tfrsq1C(cc(cidx)-15:cc(cidx)+15, cidx) ;
+	% end
+	% [c] = CurveExt_M(abs(Q'), 1) ; IFSST(1,:) = tfrsqtic(cc'-16+c')*Hz ; 
+	% [c] = CurveExt_M(abs(QC'), 1) ; IFSSTC(1,:) = tfrsqtic(cc'-16+c')*Hz ; 
+    % 
+    % for cidx = 1:length(f) ; 
+    %     cc(cidx) = round(if0(2,cidx) ./ (Hz*Alpha)) ;
+    %     Q(:, cidx) = tfrsq2(cc(cidx)-15:cc(cidx)+15, cidx) ;
+    %     QC(:, cidx) = tfrsq2C(cc(cidx)-15:cc(cidx)+15, cidx) ;
+    % end
+	% [c] = CurveExt_M(abs(Q'), 1) ; IFSST(2,:) = tfrsqtic(cc'-16+c')*Hz ; 
+	% [c] = CurveExt_M(abs(QC'), 1) ; IFSSTC(2,:) = tfrsqtic(cc'-16+c')*Hz ; 
+    % 
     fprintf(['SER of 1st, without C = ',num2str(norm(real(B_prod(1,:) .* Low(2, :))-real(y0(1,:)))/norm(real(y0(1,:)))),'\n']) ;
     fprintf(['SER of 2nd, without C = ',num2str(norm(real(B_prod(2,:) .* Low(3, :))-real(y0(2,:)))/norm(real(y0(2,:)))),'\n']) ;
     fprintf(['SER of 1st, with C = ',num2str(norm(real(B_prodC(1,:) .* LowC(2, :))-real(y0(1,:)))/norm(real(y0(1,:)))),'\n']) ;
     fprintf(['SER of 2nd, with C = ',num2str(norm(real(B_prodC(2,:) .* LowC(3, :))-real(y0(2,:)))/norm(real(y0(2,:)))),'\n']) ;
+    % 
+    % 
+    % 
+    % fprintf(['SER of 1st IF, without C = ',num2str(norm(IFSST(1,:)-if0(1,:))/norm(if0(1,:))),'\n']) ;
+    % fprintf(['SER of 2nd IF, without C = ',num2str(norm(IFSST(2,:)-if0(2,:))/norm(if0(2,:))),'\n']) ;
+    % fprintf(['SER of 1st IF, with C = ',num2str(norm(IFSSTC(1,:)-if0(1,:))/norm(if0(1,:))),'\n']) ;
+    % fprintf(['SER of 2nd IF, with C = ',num2str(norm(IFSSTC(2,:)-if0(2,:))/norm(if0(2,:))),'\n']) ;
 
-
-
-    fprintf(['SER of 1st IF, without C = ',num2str(norm(IFSST(1,:)-if0(1,:))/norm(if0(1,:))),'\n']) ;
-    fprintf(['SER of 2nd IF, without C = ',num2str(norm(IFSST(2,:)-if0(2,:))/norm(if0(2,:))),'\n']) ;
-    fprintf(['SER of 1st IF, with C = ',num2str(norm(IFSSTC(1,:)-if0(1,:))/norm(if0(1,:))),'\n']) ;
-    fprintf(['SER of 2nd IF, with C = ',num2str(norm(IFSSTC(2,:)-if0(2,:))/norm(if0(2,:))),'\n']) ;
-
-
+%========================================
 
 	if PlotSST 	% apply SST to get IF
 			% plot Figure 1
-        figure('Position',[1 scrsz(4) scrsz(3) scrsz(4)])
+        figure;
         subplot(2,3,1) ;
 		plot(t, real(f), 'k', 'linewidth', 2) ; axis tight ; set(gca,'fontsize',20) ; xlabel('Time (sec)') ;
 		
@@ -202,33 +207,33 @@ B_prodC = B_prodC(:, 1:end/2) .*repmat(exp(sqrt(-1)*2*pi*(-Carrier)*t'), pass,1)
         plot(t, real(y0(2,:)), 'k', 'linewidth', 2) ; set(gca,'fontsize', 20) ;
 
 
-			% plot Figure 2
-        figure('Position',[1 scrsz(4) scrsz(3) scrsz(4)])
-        subplot(2,2,2) ;
-		plot(t, if0(1,:) , 'k', 'linewidth', 2) ; 
-		hold on ; plot(t, if0(2,:) , 'k', 'linewidth', 2) ; 
-		plot(t, IFSST(1,:) , 'r', 'linewidth', 2) ;
-		plot(t, IFSST(2,:) , 'r', 'linewidth', 2) ;
-        colormap(1-gray) ; axis([0.5 9.5 0 1.1*max(if0(end,:))]) ;
-		set(gca,'fontsize', 20) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
-
-        subplot(2,2,4) ;
-        plot(t, if0(1,:) , 'k', 'linewidth', 2) ; 
-        hold on ; plot(t, if0(2,:) , 'k', 'linewidth', 2) ;
-        plot(t, IFSSTC(1,:) , 'r', 'linewidth', 2) ;
-        plot(t, IFSSTC(2,:) , 'r', 'linewidth', 2) ;
-        colormap(1-gray) ; axis([0.5 9.5 0 1.1*max(if0(end,:))]) ; 
-		set(gca,'fontsize', 20) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
-
-        subplot(2,2,1) ;
-        imageSQ(t, tfrsqtic*Hz, abs(tfrsq1) + abs(tfrsq2), 0.999) ;
-        colormap(1-gray) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
-		axis([0.5 9.5 0 1.1*max(if0(end,:))]) ; 
-
-        subplot(2,2,3) ;
-        imageSQ(t, tfrsqtic*Hz, abs(tfrsq1C) + abs(tfrsq2C), 0.999) ;
-		xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
-        colormap(1-gray) ; axis([0.5 9.5 0 1.1*max(if0(end,:))]) ; 
+		% 	% plot Figure 2
+        % figure;
+        % subplot(2,2,2) ;
+		% plot(t, if0(1,:) , 'k', 'linewidth', 2) ; 
+		% hold on ; plot(t, if0(2,:) , 'k', 'linewidth', 2) ; 
+		% % plot(t, IFSST(1,:) , 'r', 'linewidth', 2) ;
+		% % plot(t, IFSST(2,:) , 'r', 'linewidth', 2) ;
+        % colormap(1-gray) ; axis([0.5 9.5 0 1.1*max(if0(end,:))]) ;
+		% set(gca,'fontsize', 20) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
+        % 
+        % subplot(2,2,4) ;
+        % plot(t, if0(1,:) , 'k', 'linewidth', 2) ; 
+        % hold on ; plot(t, if0(2,:) , 'k', 'linewidth', 2) ;
+        % % plot(t, IFSSTC(1,:) , 'r', 'linewidth', 2) ;
+        % % plot(t, IFSSTC(2,:) , 'r', 'linewidth', 2) ;
+        % colormap(1-gray) ; axis([0.5 9.5 0 1.1*max(if0(end,:))]) ; 
+		% set(gca,'fontsize', 20) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
+        % 
+        % subplot(2,2,1) ;
+        % % imageSQ(t, tfrsqtic*Hz, abs(tfrsq1) + abs(tfrsq2), 0.999) ;
+        % colormap(1-gray) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
+		% axis([0.5 9.5 0 1.1*max(if0(end,:))]) ; 
+        % 
+        % subplot(2,2,3) ;
+        % % imageSQ(t, tfrsqtic*Hz, abs(tfrsq1C) + abs(tfrsq2C), 0.999) ;
+		% xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
+        % colormap(1-gray) ; axis([0.5 9.5 0 1.1*max(if0(end,:))]) ; 
 
 	end
 
@@ -238,7 +243,7 @@ B_prodC = B_prodC(:, 1:end/2) .*repmat(exp(sqrt(-1)*2*pi*(-Carrier)*t'), pass,1)
 
             % plot each component
             % the i-th component is L_{i+1}B_1B_2...B_i
-        	figure('Position',[1 scrsz(4) scrsz(3) scrsz(4)/3])
+        	figure;
         	subplot(1,3,1) ;
         	plot(t, real(B_prod(pp,:) .* Low(pp+1, :)), 'color', [1 0 0], 'linewidth', 2) ; hold on
         	plot(t, real(y0(pp,:)), 'k', 'linewidth', 2) ; set(gca,'fontsize', 20) ;
@@ -254,7 +259,7 @@ B_prodC = B_prodC(:, 1:end/2) .*repmat(exp(sqrt(-1)*2*pi*(-Carrier)*t'), pass,1)
         	subplot(1,3,3) ;
 			estif = sum(B_phase_der(1:pp,:)*Hz/2/pi, 1) ;
         	plot(t, estif, 'color', [0 0 1], 'linewidth', 2) ; hold on ;
-        	plot(t, IFSST(pp,:), 'color', [1 0 0], 'linewidth', 2) ; hold on ;
+        	% plot(t, IFSST(pp,:), 'color', [1 0 0], 'linewidth', 2) ; hold on ;
         	plot(t, if0(pp,:), 'k', 'linewidth', 2) ;
         	axis([0 inf 0 1.1*max(if0(end,:))]) ; set(gca,'fontsize', 20) ;
 
@@ -271,7 +276,7 @@ B_prodC = B_prodC(:, 1:end/2) .*repmat(exp(sqrt(-1)*2*pi*(-Carrier)*t'), pass,1)
 
             % plot B and G
         if PlotBG
-            figure('Position',[1 scrsz(4) scrsz(3) scrsz(4)/2])
+            figure;
             gx = real(G(pp,:)); gy=imag(G(pp,:));
             subplot(1, 2, 1),
             plot(gx, gy, 'b'), hold on ; scatter(gx, gy, 50,t,'fill') ;
@@ -357,18 +362,18 @@ plot(t, if0(2,:) , 'r--') ; axis([1 9 2 4]) ; ylabel('BG-SST') ;
 export_fig(['signalSST_Over',num2str(over),'D',num2str(D)],'-transparent');
 %}
 
-figure('Position',[1 scrsz(4) scrsz(3) scrsz(4)/2])
-subplot(3,3,1) ; plot(t, allmode(:,2), 'k','linewidth',2) ; axis tight ; set(gca,'fontsize', 20) ;
-subplot(3,3,4) ; plot(t, allmode(:,3), 'k','linewidth',2) ; axis tight ; set(gca,'fontsize', 20) ;
-subplot(3,3,7) ; plot(t, allmode(:,4), 'k','linewidth',2) ; axis tight ; set(gca,'fontsize', 20) ;
-subplot(3,3,[2 5 8]) ; imageSQ(t, tfrsqtic0*Hz, abs(tfrsq0), 0.999) ;
-colormap(1-gray) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
-axis([0.5 9.5 0 1.1*max(if0(end,:))]) ;
-subplot(3,3,[3 6 9]) ; imageSQ(t, tfrsqtic0*Hz, abs(tfrsq0), 0.999) ;
-hold on; plot(t, if0(1,:) , 'r', 'linewidth', 2) ;
-plot(t, if0(2,:) , 'r', 'linewidth', 2) ;
-colormap(1-gray) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
-axis([0.5 9.5 0 1.1*max(if0(end,:))]) ;
+% figure('Position',[1 scrsz(4) scrsz(3) scrsz(4)/2])
+% subplot(3,3,1) ; plot(t, allmode(:,2), 'k','linewidth',2) ; axis tight ; set(gca,'fontsize', 20) ;
+% subplot(3,3,4) ; plot(t, allmode(:,3), 'k','linewidth',2) ; axis tight ; set(gca,'fontsize', 20) ;
+% subplot(3,3,7) ; plot(t, allmode(:,4), 'k','linewidth',2) ; axis tight ; set(gca,'fontsize', 20) ;
+% subplot(3,3,[2 5 8]) ; imageSQ(t, tfrsqtic0*Hz, abs(tfrsq0), 0.999) ;
+% colormap(1-gray) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
+% axis([0.5 9.5 0 1.1*max(if0(end,:))]) ;
+% subplot(3,3,[3 6 9]) ; imageSQ(t, tfrsqtic0*Hz, abs(tfrsq0), 0.999) ;
+% hold on; plot(t, if0(1,:) , 'r', 'linewidth', 2) ;
+% plot(t, if0(2,:) , 'r', 'linewidth', 2) ;
+% colormap(1-gray) ; xlabel('Time (sec)') ; ylabel('Frequency (Hz)') ;
+% axis([0.5 9.5 0 1.1*max(if0(end,:))]) ;
 
 
 
